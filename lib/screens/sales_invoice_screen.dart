@@ -10,9 +10,9 @@ class SalesInvoiceScreen extends StatefulWidget {
 }
 
 class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
-  final List<Map<String, dynamic>> _invoiceItems = [];
-  List<Map<String, dynamic>> _availableProducts = [];
-  List<Map<String, dynamic>> _customers = [];
+  final List> _invoiceItems = [];
+  List> _availableProducts = [];
+  List> _customers = [];
   String? _selectedCustomerId;
   String _selectedCustomerName = 'عميل نقدي';
   String _invoiceNumber = '10000';
@@ -124,7 +124,7 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
     await LocalDB.addSale({
       'customerId': _selectedCustomerId ?? '',
       'customerName': _selectedCustomerName,
-      'items': List<Map<String, dynamic>>.from(_invoiceItems),
+      'items': List>.from(_invoiceItems),
       'subtotal': _subTotal,
       'discount': _discountValue,
       'total': total,
@@ -236,8 +236,7 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
             child: _invoiceItems.isEmpty
                 ? const Center(
                     child: Text(
-                      'لا توجد أصناف في الفاتورة
-اضغط على زر "صنف" لاختيار صنف من المخزن',
+                      'لا توجد أصناف في الفاتورة\nاضغط على زر "صنف" لاختيار صنف من المخزن',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white60),
                     ),

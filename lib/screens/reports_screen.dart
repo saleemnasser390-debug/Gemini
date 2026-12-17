@@ -94,7 +94,7 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reports = >[
+    final List<Map<String, dynamic>> reports = [
       {
         'title': 'تقرير بالأرباح والخسائر',
         'icon': Icons.trending_up,

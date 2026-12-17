@@ -228,7 +228,7 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
                 Expanded(flex: 3, child: Text('الصنف', style: TextStyle(fontWeight: FontWeight.bold))),
                 Expanded(child: Text('السعر', textAlign: TextAlign.center)),
                 Expanded(child: Text('الكمية', textAlign: TextAlign.center)),
-                Expanded(child: Text('الإجمالي', textAlign.end)),
+                Expanded(child: Text('الإجمالي', textAlign: TextAlign.end)),
               ],
             ),
           ),

@@ -1,4 +1,4 @@
-name: Build Mahsabi Pro APK
+name: Build AlmuhasibPro APK
 
 on:
   push:
@@ -31,11 +31,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Generate App Icons
+        run: dart run flutter_launcher_icons
+
       - name: Build Release APK
         run: flutter build apk --release
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mahsabi-pro-release-apk
+          name: almuhasib-pro-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          

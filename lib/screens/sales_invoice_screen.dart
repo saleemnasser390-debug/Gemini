@@ -124,7 +124,7 @@ List<Map<String, dynamic>> _customers = [];
     await LocalDB.addSale({
       'customerId': _selectedCustomerId ?? '',
       'customerName': _selectedCustomerName,
-      'items': List>.from(_invoiceItems),
+     'items': List<Map<String, dynamic>>.from(_invoiceItems),
       'subtotal': _subTotal,
       'discount': _discountValue,
       'total': total,

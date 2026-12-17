@@ -14,7 +14,7 @@ class MahsabiProApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'محاسبي برو',
+      title: 'AlmuhasibPro ',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.theme,
       locale: const Locale('ar', 'YE'),

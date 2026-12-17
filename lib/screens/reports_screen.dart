@@ -48,7 +48,7 @@ class ReportsScreen extends StatelessWidget {
         textDirection: pw.TextDirection.rtl,
         build: (ctx) => [
           pw.Text(
-            'AlmuhasibPro - \$title',
+            'AlmuhasibPro - $title',
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 12),
@@ -140,7 +140,7 @@ class ReportsScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: Text(
-                    '\${total.toStringAsFixed(0)} ريال يمني',
+                    '${total.toStringAsFixed(0)} ريال يمني',
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                   ),
                 ),
@@ -309,7 +309,7 @@ class ReportsScreen extends StatelessWidget {
                 final item = menu[i];
                 return InkWell(
                   borderRadius: BorderRadius.circular(25),
-                  onTap: item.\$3,
+                  onTap: item.$3,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     decoration: BoxDecoration(
@@ -318,11 +318,11 @@ class ReportsScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(item.\$2, color: Colors.white, size: 22),
+                        Icon(item.$2, color: Colors.white, size: 22),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            item.\$1,
+                            item.$1,
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -586,22 +586,22 @@ class _InvoicesSummaryReportPageState extends State<_InvoicesSummaryReportPage> 
                 for (final t in [('stats', 'الإحصائيات'), ('sales', 'فواتير المبيعات'), ('purchases', 'فواتير المشتريات')])
                   Expanded(
                     child: InkWell(
-                      onTap: () => setState(() => _topTab = t.\$1),
+                      onTap: () => setState(() => _topTab = t.$1),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
-                              color: _topTab == t.\$1 ? Colors.white : Colors.transparent,
+                              color: _topTab == t.$1 ? Colors.white : Colors.transparent,
                               width: 2.5,
                             ),
                           ),
                         ),
                         child: Text(
-                          t.\$2,
+                          t.$2,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: _topTab == t.\$1 ? Colors.white : Colors.white60,
+                            color: _topTab == t.$1 ? Colors.white : Colors.white60,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -621,42 +621,42 @@ class _InvoicesSummaryReportPageState extends State<_InvoicesSummaryReportPage> 
                         children: [
                           _StatTile(
                             title: 'المبيعات نقداً',
-                            value: cashSales > 0 ? '\${cashSales.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                            value: cashSales > 0 ? '${cashSales.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                             icon: Icons.percent,
                           ),
                           _StatTile(
                             title: 'المبيعات بالآجل',
-                            value: creditSales > 0 ? '\${creditSales.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                            value: creditSales > 0 ? '${creditSales.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                             icon: Icons.account_balance_wallet,
                           ),
                           _StatTile(
                             title: 'الخصومات الممنوحة',
-                            value: discounts > 0 ? '\${discounts.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                            value: discounts > 0 ? '${discounts.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                             icon: Icons.discount,
                           ),
                           _StatTile(
                             title: 'عدد فواتير المبيعات النقدية',
-                            value: cashSalesCount > 0 ? '\$cashSalesCount' : 'لا يوجد',
+                            value: cashSalesCount > 0 ? '$cashSalesCount' : 'لا يوجد',
                             icon: Icons.receipt,
                           ),
                           _StatTile(
                             title: 'عدد فواتير المبيعات الآجلة',
-                            value: creditSalesCount > 0 ? '\$creditSalesCount' : 'لا يوجد',
+                            value: creditSalesCount > 0 ? '$creditSalesCount' : 'لا يوجد',
                             icon: Icons.request_quote,
                           ),
                           _StatTile(
                             title: 'إجمالي المشتريات',
-                            value: totalPurchases > 0 ? '\${totalPurchases.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                            value: totalPurchases > 0 ? '${totalPurchases.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                             icon: Icons.shopping_bag,
                           ),
                           _StatTile(
                             title: 'عدد فواتير المشتريات النقدية',
-                            value: cashPurchCount > 0 ? '\$cashPurchCount' : 'لا يوجد',
+                            value: cashPurchCount > 0 ? '$cashPurchCount' : 'لا يوجد',
                             icon: Icons.point_of_sale,
                           ),
                           _StatTile(
                             title: 'عدد فواتير المشتريات الآجلة',
-                            value: creditPurchCount > 0 ? '\$creditPurchCount' : 'لا يوجد',
+                            value: creditPurchCount > 0 ? '$creditPurchCount' : 'لا يوجد',
                             icon: Icons.local_shipping,
                           ),
                         ],
@@ -816,9 +816,9 @@ class _InvoicesListReportPageState extends State<_InvoicesListReportPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('عدد الفواتير: \${filtered.length}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        Text('عدد الفواتير: ${filtered.length}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
-                        Text('إجمالي القيمة: \${sumTotal.toStringAsFixed(0)} ر.ي', style: const TextStyle(fontSize: 16, color: Colors.greenAccent)),
+                        Text('إجمالي القيمة: ${sumTotal.toStringAsFixed(0)} ر.ي', style: const TextStyle(fontSize: 16, color: Colors.greenAccent)),
                       ],
                     ),
                   ),
@@ -862,7 +862,7 @@ class _InvoicesBodyList extends StatelessWidget {
         return Row(
           children: [
             Expanded(child: Text((inv[partyKey] ?? defaultParty).toString(), style: const TextStyle(fontSize: 13))),
-            Expanded(child: Text('#\${inv['id'] ?? '-'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13))),
+            Expanded(child: Text('#${inv['id'] ?? '-'}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13))),
             Expanded(child: Text(helper._fmtDate(inv['date']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12))),
             Expanded(
               child: Text(
@@ -956,14 +956,14 @@ class _ProductSalesReportPageState extends State<_ProductSalesReportPage> {
                 for (final m in [('most', 'الأكثر مبيعاً'), ('least', 'الأقل مبيعاً'), ('detailed', 'تقرير تفصيلي')])
                   Expanded(
                     child: InkWell(
-                      onTap: () => setState(() => _sortMode = m.\$1),
+                      onTap: () => setState(() => _sortMode = m.$1),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         decoration: BoxDecoration(
-                          color: _sortMode == m.\$1 ? AppTheme.accentBlue : Colors.transparent,
+                          color: _sortMode == m.$1 ? AppTheme.accentBlue : Colors.transparent,
                         ),
                         child: Text(
-                          m.\$2,
+                          m.$2,
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                         ),
@@ -1142,7 +1142,7 @@ class _PartyMovementReportPageState extends State<_PartyMovementReportPage> {
                         itemBuilder: (_, i) => Row(
                           children: [
                             Expanded(child: Text(rows[i].key, style: const TextStyle(fontWeight: FontWeight.bold))),
-                            Text('\${rows[i].value}', style: const TextStyle(color: AppTheme.accentLight, fontWeight: FontWeight.bold)),
+                            Text('${rows[i].value}', style: const TextStyle(color: AppTheme.accentLight, fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -1267,17 +1267,17 @@ class _SingleItemMovementPageState extends State<_SingleItemMovementPage> {
                     children: [
                       _StatTile(
                         title: 'إجمالي المبيعات',
-                        value: matchedProduct != null && salesTotal > 0 ? '\${salesTotal.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                        value: matchedProduct != null && salesTotal > 0 ? '${salesTotal.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                         icon: Icons.percent,
                       ),
                       _StatTile(
                         title: 'إجمالي المشتريات',
-                        value: matchedProduct != null && purchTotal > 0 ? '\${purchTotal.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                        value: matchedProduct != null && purchTotal > 0 ? '${purchTotal.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                         icon: Icons.shopping_bag,
                       ),
                       _StatTile(
                         title: 'إجمالي أرباح المبيعات',
-                        value: matchedProduct != null && profit != 0 ? '\${profit.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                        value: matchedProduct != null && profit != 0 ? '${profit.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                         icon: Icons.account_balance_wallet,
                       ),
                       _StatTile(
@@ -1390,28 +1390,28 @@ class _PartyProfitPurchasePageState extends State<_PartyProfitPurchasePage> {
                     children: [
                       _StatTile(
                         title: widget.isCustomer ? 'المبيعات نقداً' : 'المشتريات نقداً',
-                        value: cashSum > 0 ? '\${cashSum.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                        value: cashSum > 0 ? '${cashSum.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                         icon: Icons.percent,
                       ),
                       _StatTile(
                         title: widget.isCustomer ? 'المبيعات بالآجل' : 'المشتريات بالآجل',
-                        value: creditSum > 0 ? '\${creditSum.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                        value: creditSum > 0 ? '${creditSum.toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                         icon: Icons.account_balance_wallet,
                       ),
                       if (widget.isCustomer)
                         _StatTile(
                           title: 'الأرباح من العميل',
-                          value: (cashSum + creditSum) > 0 ? '\${((cashSum + creditSum) * 0.15).toStringAsFixed(0)} ر.ي' : 'لا يوجد',
+                          value: (cashSum + creditSum) > 0 ? '${((cashSum + creditSum) * 0.15).toStringAsFixed(0)} ر.ي' : 'لا يوجد',
                           icon: Icons.shopping_bag,
                         ),
                       _StatTile(
                         title: 'عدد الفواتير النقدية',
-                        value: cashCount > 0 ? '\$cashCount' : 'لا يوجد',
+                        value: cashCount > 0 ? '$cashCount' : 'لا يوجد',
                         icon: Icons.receipt,
                       ),
                       _StatTile(
                         title: 'عدد الفواتير الآجلة',
-                        value: creditCount > 0 ? '\$creditCount' : 'لا يوجد',
+                        value: creditCount > 0 ? '$creditCount' : 'لا يوجد',
                         icon: Icons.request_quote,
                       ),
                     ],
@@ -1553,7 +1553,7 @@ class _VouchersReportPageState extends State<_VouchersReportPage> {
                         title: Text((tx['title'] ?? 'سند').toString()),
                         subtitle: Text(helper._fmtDate(tx['date'])),
                         trailing: Text(
-                          '\${out ? '-' : '+'}\${((tx['amount'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
+                          '${out ? '-' : '+'}${((tx['amount'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
                           style: TextStyle(color: out ? Colors.redAccent : Colors.greenAccent, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -1605,7 +1605,7 @@ class _InstallmentsReportPageState extends State<_InstallmentsReportPage> {
                     child: ListTile(
                       title: Text((_customers[i]['name'] ?? '').toString()),
                       trailing: Text(
-                        '\${((_customers[i]['balance'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
+                        '${((_customers[i]['balance'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
                         style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1651,12 +1651,12 @@ class _ProfitLossReportPageState extends State<_ProfitLossReportPage> {
           : ListView(
               padding: const EdgeInsets.all(14),
               children: [
-                _StatTile(title: 'إجمالي المبيعات', value: '\${(_s['sales'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.trending_up),
-                _StatTile(title: 'إجمالي المشتريات', value: '\${(_s['purchases'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.shopping_cart),
-                _StatTile(title: 'إجمالي المصروفات', value: '\${(_s['expenses'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.money_off),
+                _StatTile(title: 'إجمالي المبيعات', value: '${(_s['sales'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.trending_up),
+                _StatTile(title: 'إجمالي المشتريات', value: '${(_s['purchases'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.shopping_cart),
+                _StatTile(title: 'إجمالي المصروفات', value: '${(_s['expenses'] ?? 0).toStringAsFixed(0)} ر.ي', icon: Icons.money_off),
                 _StatTile(
                   title: 'صافي الربح / الخسارة',
-                  value: '\${net.toStringAsFixed(0)} ر.ي',
+                  value: '${net.toStringAsFixed(0)} ر.ي',
                   icon: Icons.monetization_on,
                 ),
               ],
@@ -1704,14 +1704,14 @@ class _ExpensesReportPageState extends State<_ExpensesReportPage> {
               : ListView(
                   padding: const EdgeInsets.all(14),
                   children: [
-                    _StatTile(title: 'إجمالي المصروفات', value: '\${sum.toStringAsFixed(0)} ر.ي', icon: Icons.payments),
+                    _StatTile(title: 'إجمالي المصروفات', value: '${sum.toStringAsFixed(0)} ر.ي', icon: Icons.payments),
                     ..._list.map(
                       (e) => Card(
                         child: ListTile(
                           title: Text((e['title'] ?? 'مصروف').toString()),
                           subtitle: Text(helper._fmtDate(e['date'])),
                           trailing: Text(
-                            '\${((e['amount'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
+                            '${((e['amount'] ?? 0) as num).toStringAsFixed(0)} ر.ي',
                             style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -1811,7 +1811,7 @@ class _CashboxReportPageState extends State<_CashboxReportPage> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '\${_balance.toStringAsFixed(0)} ر.ي',
+              '${_balance.toStringAsFixed(0)} ر.ي',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
@@ -1945,7 +1945,7 @@ class _RemainingBalancesPageState extends State<_RemainingBalancesPage> {
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Text(
-                  '\${totalRem.toStringAsFixed(0)} ر.ي',
+                  '${totalRem.toStringAsFixed(0)} ر.ي',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
               ),
@@ -1991,7 +1991,7 @@ class _RemainingBalancesPageState extends State<_RemainingBalancesPage> {
                               Expanded(child: Text((item['name'] ?? '').toString(), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold))),
                               Expanded(
                                 child: Text(
-                                  '\${((item['balance'] ?? 0) as num).toStringAsFixed(0)}',
+                                  '${((item['balance'] ?? 0) as num).toStringAsFixed(0)}',
                                   textAlign: TextAlign.end,
                                   style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold),
                                 ),
@@ -2045,7 +2045,7 @@ class _InventoryStockReportPageState extends State<_InventoryStockReportPage> {
         children: [
           const SizedBox(height: 8),
           Text(
-            'الأصناف المعرّفة : \${_products.length}',
+            'الأصناف المعرّفة : ${_products.length}',
             style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
           ),
           _SearchBox(controller: _searchCtrl, hint: 'اسم الصنف', onChanged: (_) => setState(() {})),
@@ -2074,8 +2074,8 @@ class _InventoryStockReportPageState extends State<_InventoryStockReportPage> {
                           final p = filtered[i];
                           return Row(
                             children: [
-                              Expanded(child: Text('\${p['qty'] ?? 0}', style: const TextStyle(color: AppTheme.accentLight, fontWeight: FontWeight.bold))),
-                              Expanded(child: Text('\${p['price'] ?? 0}', textAlign: TextAlign.center)),
+                              Expanded(child: Text('${p['qty'] ?? 0}', style: const TextStyle(color: AppTheme.accentLight, fontWeight: FontWeight.bold))),
+                              Expanded(child: Text('${p['price'] ?? 0}', textAlign: TextAlign.center)),
                               Expanded(child: Text((p['name'] ?? '').toString(), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold))),
                               const Expanded(
                                 child: Align(

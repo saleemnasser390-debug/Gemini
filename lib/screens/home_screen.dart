@@ -30,7 +30,7 @@ class HomeScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('محاسبي برو')),
+      appBar: AppBar(title: const Text('AlmuhasibPro ')),
       body: Padding(
         padding: const EdgeInsets.all(14),
         child: GridView.builder(

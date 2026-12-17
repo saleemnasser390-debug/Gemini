@@ -1,8 +1,33 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../services/local_db.dart';
 
-class ExpensesScreen extends StatelessWidget {
+class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
+
+  @override
+  State<ExpensesScreen> createState() => _ExpensesScreenState();
+}
+
+class _ExpensesScreenState extends State<ExpensesScreen> {
+  final _title = TextEditingController();
+  final _amount = TextEditingController();
+
+  Future<void> _save() async {
+    final amt = double.tryParse(_amount.text) ?? 0;
+    if (_title.text.trim().isEmpty || amt <= 0) return;
+
+    await LocalDB.addExpense({
+      'title': _title.text.trim(),
+      'amount': amt,
+    });
+    _title.clear();
+    _amount.clear();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم حفظ المصروف وخصمه من الصندوق')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,19 +36,15 @@ class ExpensesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const TextField(decoration: InputDecoration(hintText: 'البيان (مثال: فاتورة كهرباء)')),
+          TextField(controller: _title, style: const TextStyle(color: Colors.black87), decoration: const InputDecoration(hintText: 'البيان (مثال: فاتورة كهرباء)')),
           const SizedBox(height: 10),
-          const TextField(keyboardType: TextInputType.number, decoration: InputDecoration(hintText: 'المبلغ بالريال اليمني')),
+          TextField(controller: _amount, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.black87), decoration: const InputDecoration(hintText: 'المبلغ بالريال اليمني')),
           const SizedBox(height: 16),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentBlue),
-            onPressed: () {},
+            onPressed: _save,
             child: const Text('حفظ', style: TextStyle(color: Colors.white)),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton(onPressed: () {}, child: const Text('تقرير بالمصروفات')),
-          const SizedBox(height: 8),
-          OutlinedButton(onPressed: () {}, child: const Text('شؤون الموظفين')),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../services/local_db.dart';
 
 class SalesInvoiceScreen extends StatefulWidget {
   const SalesInvoiceScreen({super.key});
@@ -9,41 +10,214 @@ class SalesInvoiceScreen extends StatefulWidget {
 }
 
 class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
-  final List<Map<String, dynamic>> _items = [];
-  double _discount = 0;
+  final List<Map<String, dynamic>> _invoiceItems = [];
+  List<Map<String, dynamic>> _availableProducts = [];
+  List<Map<String, dynamic>> _customers = [];
+  String? _selectedCustomerId;
+  String _selectedCustomerName = 'عميل نقدي';
+  String _invoiceNumber = '10000';
+  final _discountCtrl = TextEditingController(text: '0');
+  bool _isDiscountPercent = false;
 
-  double get _total => _items.fold(0, (s, e) => s + (e['price'] * e['qty']));
-  double get _afterDiscount => (_total - _discount).clamp(0, double.infinity);
+  @override
+  void initState() {
+    super.initState();
+    _loadInitialData();
+  }
 
-  void _addSampleItem() {
+  Future<void> _loadInitialData() async {
+    final products = await LocalDB.getProducts();
+    final customers = await LocalDB.getCustomers();
+    final nextNum = await LocalDB.getNextSalesNumber();
+    if (!mounted) return;
     setState(() {
-      _items.add({'name': 'صنف تجريبي ${_items.length + 1}', 'price': 2500.0, 'qty': 1});
+      _availableProducts = products;
+      _customers = customers;
+      _invoiceNumber = nextNum;
     });
+  }
+
+  double get _subTotal => _invoiceItems.fold(
+        0,
+        (sum, item) => sum + ((item['price'] as num).toDouble() * (item['qty'] as num).toDouble()),
+      );
+
+  double get _discountValue {
+    final raw = double.tryParse(_discountCtrl.text) ?? 0;
+    if (raw <= 0) return 0;
+    if (_isDiscountPercent) {
+      return (_subTotal * (raw / 100)).clamp(0, _subTotal);
+    }
+    return raw.clamp(0, _subTotal);
+  }
+
+  double get _finalTotal => (_subTotal - _discountValue).clamp(0, double.infinity);
+
+  void _addProductToInvoice(Map<String, dynamic> product) {
+    final name = product['name'].toString();
+    final price = ((product['price'] ?? 0) as num).toDouble();
+    final idx = _invoiceItems.indexWhere((e) => e['name'] == name);
+    setState(() {
+      if (idx >= 0) {
+        _invoiceItems[idx]['qty'] = (_invoiceItems[idx]['qty'] as num).toDouble() + 1;
+      } else {
+        _invoiceItems.add({
+          'name': name,
+          'price': price,
+          'qty': 1.0,
+        });
+      }
+    });
+  }
+
+  Future<void> _openProductPicker() async {
+    await _loadInitialData();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.cardDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        if (_availableProducts.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(
+              child: Text('لا توجد أصناف في المخزن. أضف أصنافاً من قسم المخزن أولاً.'),
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.all(14),
+          itemCount: _availableProducts.length,
+          separatorBuilder: (_, __) => const Divider(color: Colors.white12),
+          itemBuilder: (_, i) {
+            final p = _availableProducts[i];
+            return ListTile(
+              title: Text(p['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('المتوفر: ${p['qty'] ?? 0}  |  السعر: ${p['price'] ?? 0} ر.ي'),
+              trailing: const Icon(Icons.add_circle, color: AppTheme.accentLight),
+              onTap: () {
+                _addProductToInvoice(p);
+                Navigator.pop(ctx);
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _saveInvoice({required bool quickSale}) async {
+    if (_invoiceItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء إضافة صنف واحد على الأقل للفاتورة')),
+      );
+      return;
+    }
+
+    final total = _finalTotal;
+    final paid = quickSale ? total : total;
+    final remaining = (total - paid).clamp(0, double.infinity);
+
+    await LocalDB.addSale({
+      'customerId': _selectedCustomerId ?? '',
+      'customerName': _selectedCustomerName,
+      'items': List<Map<String, dynamic>>.from(_invoiceItems),
+      'subtotal': _subTotal,
+      'discount': _discountValue,
+      'total': total,
+      'paid': paid,
+      'remaining': remaining,
+      'quickSale': quickSale,
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          quickSale
+              ? 'تم حفظ الفاتورة (بيع سريع) وتحديث المخزن والصندوق'
+              : 'تم إتمام عملية البيع وحفظ الفاتورة بنجاح',
+        ),
+      ),
+    );
+
+    setState(() {
+      _invoiceItems.clear();
+      _discountCtrl.text = '0';
+    });
+    await _loadInitialData();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('فاتورة مبيعات  |  10000'),
+        title: Text('فاتورة مبيعات  |  $_invoiceNumber'),
         actions: [
-          IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: _addSampleItem),
+          IconButton(
+            icon: const Icon(Icons.inventory_2),
+            tooltip: 'اختيار صنف من المخزن',
+            onPressed: _openProductPicker,
+          ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(10),
-            child: TextField(
-              style: const TextStyle(color: Colors.black87),
-              decoration: InputDecoration(
-                hintText: 'ابحث عن صنف أو امسح الباركود...',
-                prefixIcon: const Icon(Icons.search, color: Colors.black54),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.add_circle, color: AppTheme.accentBlue),
-                  onPressed: _addSampleItem,
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String?>(
+                    value: _selectedCustomerId,
+                    dropdownColor: AppTheme.cardDark,
+                    decoration: const InputDecoration(
+                      hintText: 'اختر العميل',
+                      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    ),
+                    style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+                    items: [
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('عميل نقدي', style: TextStyle(color: Colors.white)),
+                      ),
+                      ..._customers.map(
+                        (c) => DropdownMenuItem<String?>(
+                          value: c['id'].toString(),
+                          child: Text(
+                            c['name'].toString(),
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      setState(() {
+                        _selectedCustomerId = val;
+                        if (val == null) {
+                          _selectedCustomerName = 'عميل نقدي';
+                        } else {
+                          final found = _customers.firstWhere((e) => e['id'].toString() == val);
+                          _selectedCustomerName = found['name'].toString();
+                        }
+                      });
+                    },
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.accentBlue,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  ),
+                  onPressed: _openProductPicker,
+                  icon: const Icon(Icons.add, color: Colors.white),
+                  label: const Text('صنف', style: TextStyle(color: Colors.white)),
+                ),
+              ],
             ),
           ),
           Container(
@@ -54,30 +228,43 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
                 Expanded(flex: 3, child: Text('الصنف', style: TextStyle(fontWeight: FontWeight.bold))),
                 Expanded(child: Text('السعر', textAlign: TextAlign.center)),
                 Expanded(child: Text('الكمية', textAlign: TextAlign.center)),
-                Expanded(child: Text('الإجمالي', textAlign: TextAlign.end)),
+                Expanded(child: Text('الإجمالي', textAlign.end)),
               ],
             ),
           ),
           Expanded(
-            child: _items.isEmpty
-                ? const Center(child: Text('لا توجد أصناف في الفاتورة', style: TextStyle(color: Colors.white60)))
+            child: _invoiceItems.isEmpty
+                ? const Center(
+                    child: Text(
+                      'لا توجد أصناف في الفاتورة
+اضغط على زر "صنف" لاختيار صنف من المخزن',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white60),
+                    ),
+                  )
                 : ListView.builder(
-                    itemCount: _items.length,
+                    itemCount: _invoiceItems.length,
                     itemBuilder: (_, i) {
-                      final it = _items[i];
+                      final it = _invoiceItems[i];
+                      final price = (it['price'] as num).toDouble();
+                      final qty = (it['qty'] as num).toDouble();
                       return ListTile(
                         title: Row(
                           children: [
-                            Expanded(flex: 3, child: Text(it['name'])),
-                            Expanded(child: Text('${it['price']}', textAlign: TextAlign.center)),
-                            Expanded(child: Text('${it['qty']}', textAlign: TextAlign.center)),
+                            Expanded(flex: 3, child: Text(it['name'].toString())),
+                            Expanded(child: Text(price.toStringAsFixed(0), textAlign: TextAlign.center)),
+                            Expanded(child: Text(qty.toStringAsFixed(0), textAlign: TextAlign.center)),
                             Expanded(
                               child: Text(
-                                '${it['price'] * it['qty']}',
+                                (price * qty).toStringAsFixed(0),
                                 textAlign: TextAlign.end,
                               ),
                             ),
                           ],
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                          onPressed: () => setState(() => _invoiceItems.removeAt(i)),
                         ),
                       );
                     },
@@ -92,11 +279,36 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
             child: Column(
               children: [
                 Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _discountCtrl,
+                        keyboardType: TextInputType.number,
+                        style: const TextStyle(color: Colors.black87),
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          hintText: _isDiscountPercent ? 'نسبة الخصم %' : 'مبلغ الخصم',
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(_isDiscountPercent ? 'خصم %' : 'خصم مبلغ'),
+                      selected: _isDiscountPercent,
+                      onSelected: (v) => setState(() => _isDiscountPercent = v),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('الإجمالي: ${_total.toStringAsFixed(0)} ر.ي'),
-                    Text('بعد الخصم: ${_afterDiscount.toStringAsFixed(0)} ر.ي',
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.accentLight)),
+                    Text('الإجمالي: ${_subTotal.toStringAsFixed(0)} ر.ي'),
+                    Text(
+                      'بعد الخصم: ${_finalTotal.toStringAsFixed(0)} ر.ي',
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.accentLight),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -105,11 +317,7 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentBlue),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تم حفظ الفاتورة (بيع سريع)')),
-                          );
-                        },
+                        onPressed: () => _saveInvoice(quickSale: true),
                         child: const Text('بيع سريع', style: TextStyle(color: Colors.white)),
                       ),
                     ),
@@ -117,11 +325,7 @@ class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تم إتمام عملية البيع بنجاح')),
-                          );
-                        },
+                        onPressed: () => _saveInvoice(quickSale: false),
                         child: const Text('إتمام عملية البيع', style: TextStyle(color: Colors.white)),
                       ),
                     ),

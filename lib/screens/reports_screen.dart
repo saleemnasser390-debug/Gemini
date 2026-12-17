@@ -5,6 +5,32 @@ import 'package:printing/printing.dart';
 import '../theme/app_theme.dart';
 import '../services/local_db.dart';
 
+DateTime? _parseReportDate(dynamic iso) {
+  final s = (iso ?? '').toString();
+  if (s.isEmpty) return null;
+  return DateTime.tryParse(s);
+}
+
+bool _inPeriodForReports(dynamic iso, String period, DateTimeRange? customRange) {
+  if (period == 'all') return true;
+  final dt = _parseReportDate(iso);
+  if (dt == null) return true;
+  final now = DateTime.now();
+  final todayStart = DateTime(now.year, now.month, now.day);
+  if (period == 'day') {
+    return !dt.isBefore(todayStart) && dt.isBefore(todayStart.add(const Duration(days: 1)));
+  }
+  if (period == 'month') {
+    return dt.year == now.year && dt.month == now.month;
+  }
+  if (period == 'custom' && customRange != null) {
+    final start = DateTime(customRange.start.year, customRange.start.month, customRange.start.day);
+    final end = DateTime(customRange.end.year, customRange.end.month, customRange.end.day, 23, 59, 59);
+    return !dt.isBefore(start) && !dt.isAfter(end);
+  }
+  return true;
+}
+
 class ReportsScreen extends StatelessWidget {
   const ReportsScreen({super.key});
 
@@ -12,32 +38,6 @@ class ReportsScreen extends StatelessWidget {
     final s = (iso ?? '').toString();
     if (s.length >= 10) return s.substring(0, 10);
     return '-';
-  }
-
-  DateTime? _parseDate(dynamic iso) {
-    final s = (iso ?? '').toString();
-    if (s.isEmpty) return null;
-    return DateTime.tryParse(s);
-  }
-
-  bool _inPeriod(dynamic iso, String period, DateTimeRange? customRange) {
-    if (period == 'all') return true;
-    final dt = _parseDate(iso);
-    if (dt == null) return true;
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
-    if (period == 'day') {
-      return !dt.isBefore(todayStart) && dt.isBefore(todayStart.add(const Duration(days: 1)));
-    }
-    if (period == 'month') {
-      return dt.year == now.year && dt.month == now.month;
-    }
-    if (period == 'custom' && customRange != null) {
-      final start = DateTime(customRange.start.year, customRange.start.month, customRange.start.day);
-      final end = DateTime(customRange.end.year, customRange.end.month, customRange.end.day, 23, 59, 59);
-      return !dt.isBefore(start) && !dt.isAfter(end);
-    }
-    return true;
   }
 
   Future<void> _printSimpleReport(String title, List<List<String>> rows, List<String> headers) async {
@@ -525,8 +525,8 @@ class _InvoicesSummaryReportPageState extends State<_InvoicesSummaryReportPage> 
 
   @override
   Widget build(BuildContext context) {
-    final filteredSales = _sales.where((e) => _inPeriod(e['date'], _period, _customRange)).toList();
-    final filteredPurchases = _purchases.where((e) => _inPeriod(e['date'], _period, _customRange)).toList();
+    final filteredSales = _sales.where((e) => _inPeriodForReports(e['date'], _period, _customRange)).toList();
+    final filteredPurchases = _purchases.where((e) => _inPeriodForReports(e['date'], _period, _customRange)).toList();
 
     double cashSales = 0, creditSales = 0, discounts = 0;
     int cashSalesCount = 0, creditSalesCount = 0;
@@ -723,7 +723,7 @@ class _InvoicesListReportPageState extends State<_InvoicesListReportPage> {
     final q = _searchCtrl.text.trim().toLowerCase();
     final partyKey = widget.isSales ? 'customerName' : 'supplierName';
     final filtered = _list.where((inv) {
-      if (!_inPeriod(inv['date'], _period, _customRange)) return false;
+      if (!_inPeriodForReports(inv['date'], _period, _customRange)) return false;
       if (q.isEmpty) return true;
       final id = (inv['id'] ?? '').toString().toLowerCase();
       final party = (inv[partyKey] ?? '').toString().toLowerCase();
@@ -926,7 +926,7 @@ class _ProductSalesReportPageState extends State<_ProductSalesReportPage> {
   Widget build(BuildContext context) {
     final Map<String, double> qtyByName = {};
     for (final inv in _sales) {
-      if (!_inPeriod(inv['date'], _period, _customRange)) continue;
+      if (!_inPeriodForReports(inv['date'], _period, _customRange)) continue;
       final items = inv['items'];
       if (items is List) {
         for (final it in items) {
@@ -1064,7 +1064,7 @@ class _PartyMovementReportPageState extends State<_PartyMovementReportPage> {
       counts[(p['name'] ?? '').toString()] = 0;
     }
     for (final inv in _invoices) {
-      if (!_inPeriod(inv['date'], _period, _customRange)) continue;
+      if (!_inPeriodForReports(inv['date'], _period, _customRange)) continue;
       final name = (inv[nameKey] ?? '').toString();
       if (name.isNotEmpty) {
         counts[name] = (counts[name] ?? 0) + 1;
@@ -1221,7 +1221,7 @@ class _SingleItemMovementPageState extends State<_SingleItemMovementPage> {
     if (matchedProduct != null) {
       final targetName = matchedProduct['name'].toString().toLowerCase();
       for (final inv in _sales) {
-        if (!_inPeriod(inv['date'], _period, _customRange)) continue;
+        if (!_inPeriodForReports(inv['date'], _period, _customRange)) continue;
         final items = inv['items'];
         if (items is List) {
           for (final it in items) {
@@ -1236,7 +1236,7 @@ class _SingleItemMovementPageState extends State<_SingleItemMovementPage> {
         }
       }
       for (final inv in _purchases) {
-        if (!_inPeriod(inv['date'], _period, _customRange)) continue;
+        if (!_inPeriodForReports(inv['date'], _period, _customRange)) continue;
         final items = inv['items'];
         if (items is List) {
           for (final it in items) {
@@ -1353,7 +1353,7 @@ class _PartyProfitPurchasePageState extends State<_PartyProfitPurchasePage> {
     final q = _searchCtrl.text.trim().toLowerCase();
     final keyName = widget.isCustomer ? 'customerName' : 'supplierName';
     final matched = _invoices.where((inv) {
-      if (!_inPeriod(inv['date'], _period, _customRange)) return false;
+      if (!_inPeriodForReports(inv['date'], _period, _customRange)) return false;
       if (q.isEmpty) return false;
       return (inv[keyName] ?? '').toString().toLowerCase().contains(q);
     }).toList();
@@ -1773,7 +1773,7 @@ class _CashboxReportPageState extends State<_CashboxReportPage> {
   Widget build(BuildContext context) {
     final q = _searchCtrl.text.trim().toLowerCase();
     final filtered = _txs.where((tx) {
-      if (!_inPeriod(tx['date'], _period, _customRange)) return false;
+      if (!_inPeriodForReports(tx['date'], _period, _customRange)) return false;
       if (q.isEmpty) return true;
       return (tx['title'] ?? '').toString().toLowerCase().contains(q);
     }).toList();
@@ -1916,7 +1916,7 @@ class _RemainingBalancesPageState extends State<_RemainingBalancesPage> {
   Widget build(BuildContext context) {
     final q = _searchCtrl.text.trim().toLowerCase();
     final filtered = _rows.where((e) {
-      if (!_inPeriod(e['updatedAt'] ?? e['date'], _period, _customRange)) return false;
+      if (!_inPeriodForReports(e['updatedAt'] ?? e['date'], _period, _customRange)) return false;
       if (q.isEmpty) return true;
       return (e['name'] ?? '').toString().toLowerCase().contains(q);
     }).toList();

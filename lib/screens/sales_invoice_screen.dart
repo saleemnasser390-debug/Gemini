@@ -10,9 +10,9 @@ class SalesInvoiceScreen extends StatefulWidget {
 }
 
 class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
-  final List> _invoiceItems = [];
-  List> _availableProducts = [];
-  List> _customers = [];
+  final List<Map<String, dynamic>> _invoiceItems = [];
+List<Map<String, dynamic>> _availableProducts = [];
+List<Map<String, dynamic>> _customers = [];
   String? _selectedCustomerId;
   String _selectedCustomerName = 'عميل نقدي';
   String _invoiceNumber = '10000';

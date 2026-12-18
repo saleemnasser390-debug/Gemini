@@ -26,13 +26,21 @@ jobs:
           cache: true
 
       - name: Create missing platform files (Android)
-        run: flutter create --platforms=android .
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android .
+          fi
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Generate App Icons
-        run: dart run flutter_launcher_icons
+        run: |
+          if [ -f "assets/icon/app_icon.jpg" ]; then
+            dart run flutter_launcher_icons
+          else
+            echo "Warning: assets/icon/app_icon.jpg not found, skipping icon generation."
+          fi
 
       - name: Build Release APK
         run: flutter build apk --release

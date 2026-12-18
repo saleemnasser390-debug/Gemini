@@ -23,6 +23,17 @@ class LocalDB {
     await prefs.setString(key, jsonEncode(list));
   }
 
+  static String _nextSequentialId(List<Map<String, dynamic>> list, int startFrom) {
+    int maxId = startFrom - 1;
+    for (final item in list) {
+      final parsed = int.tryParse((item['id'] ?? '').toString());
+      if (parsed != null && parsed > maxId) {
+        maxId = parsed;
+      }
+    }
+    return (maxId + 1).toString();
+  }
+
   // ===== الأصناف (المخزن) =====
   static Future<List<Map<String, dynamic>>> getProducts() => _getList(_productsKey);
 
@@ -49,12 +60,12 @@ class LocalDB {
 
   static Future<String> getNextSalesNumber() async {
     final list = await getSales();
-    return (10000 + list.length).toString();
+    return _nextSequentialId(list, 10000);
   }
 
   static Future<void> addSale(Map<String, dynamic> invoice) async {
     final list = await getSales();
-    invoice['id'] = (10000 + list.length).toString();
+    invoice['id'] = _nextSequentialId(list, 10000);
     invoice['date'] = DateTime.now().toIso8601String();
     list.insert(0, invoice);
     await _saveList(_salesKey, list);
@@ -65,14 +76,14 @@ class LocalDB {
       await updateProductStock(it['name'].toString(), -((it['qty'] as num).toDouble()));
     }
 
-    // تحديث رصيد العميل إذا تم اختيار عميل
+    // تحديث رصيد العميل إذا تم اختيار عميل وكان هناك مبلغ متبقٍ (آجل)
     final customerId = invoice['customerId']?.toString();
     final remaining = ((invoice['remaining'] ?? 0) as num).toDouble();
     if (customerId != null && customerId.isNotEmpty && remaining > 0) {
       await adjustCustomerBalance(customerId, remaining);
     }
 
-    // إضافة المبلغ المدفوع أو الإجمالي للصندوق
+    // إضافة المبلغ المدفوع فقط للصندوق
     final paidAmount = ((invoice['paid'] ?? invoice['total'] ?? 0) as num).toDouble();
     if (paidAmount > 0) {
       await addCashTransaction({
@@ -88,12 +99,12 @@ class LocalDB {
 
   static Future<String> getNextPurchaseNumber() async {
     final list = await getPurchases();
-    return (5000 + list.length).toString();
+    return _nextSequentialId(list, 5000);
   }
 
   static Future<void> addPurchase(Map<String, dynamic> invoice) async {
     final list = await getPurchases();
-    invoice['id'] = (5000 + list.length).toString();
+    invoice['id'] = _nextSequentialId(list, 5000);
     invoice['date'] = DateTime.now().toIso8601String();
     list.insert(0, invoice);
     await _saveList(_purchasesKey, list);
@@ -104,14 +115,14 @@ class LocalDB {
       await updateProductStock(it['name'].toString(), ((it['qty'] as num).toDouble()));
     }
 
-    // تحديث رصيد المورد إذا تم اختيار مورد
+    // تحديث رصيد المورد إذا تم اختيار مورد وكان هناك مبلغ متبقٍ (آجل)
     final supplierId = invoice['supplierId']?.toString();
     final remaining = ((invoice['remaining'] ?? 0) as num).toDouble();
     if (supplierId != null && supplierId.isNotEmpty && remaining > 0) {
       await adjustSupplierBalance(supplierId, remaining);
     }
 
-    // خصم المبلغ المدفوع أو الإجمالي من الصندوق
+    // خصم المبلغ المدفوع فقط من الصندوق
     final paidAmount = ((invoice['paid'] ?? invoice['total'] ?? 0) as num).toDouble();
     if (paidAmount > 0) {
       await addCashTransaction({
@@ -231,6 +242,24 @@ class LocalDB {
     final receivables = customers.fold<double>(0, (s, e) => s + ((e['balance'] ?? 0) as num).toDouble());
     final payables = suppliers.fold<double>(0, (s, e) => s + ((e['balance'] ?? 0) as num).toDouble());
 
+    double cogs = 0;
+    bool hasCogsData = false;
+    for (final sale in sales) {
+      final items = (sale['items'] as List<dynamic>? ?? []);
+      for (final it in items) {
+        if (it is Map && it['buyPrice'] != null) {
+          hasCogsData = true;
+          final bp = ((it['buyPrice'] ?? 0) as num).toDouble();
+          final qty = ((it['qty'] ?? 0) as num).toDouble();
+          cogs += bp * qty;
+        }
+      }
+    }
+
+    final netProfit = hasCogsData
+        ? (totalSales - cogs - totalExpenses)
+        : (totalSales - totalPurchases - totalExpenses);
+
     return {
       'sales': totalSales,
       'purchases': totalPurchases,
@@ -238,7 +267,7 @@ class LocalDB {
       'cash': cash,
       'receivables': receivables,
       'payables': payables,
-      'netProfit': totalSales - totalPurchases - totalExpenses,
+      'netProfit': netProfit,
     };
   }
 }

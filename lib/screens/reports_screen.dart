@@ -1491,10 +1491,8 @@ class _EmployeesMovementPageState extends State<_EmployeesMovementPage> {
             child: const Row(
               children: [
                 Expanded(child: Text('اسم الموظف', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                Expanded(child: Text('فواتير المبيعات
-(المردود)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                Expanded(child: Text('فواتير المشتريات
-(المردود)', textAlign: TextAlign.end, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                Expanded(child: Text('فواتير المبيعات (المردود)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+Expanded(child: Text('فواتير المشتريات (المردود)', textAlign: TextAlign.end, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
               ],
             ),
           ),

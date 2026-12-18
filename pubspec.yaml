@@ -1,4 +1,4 @@
-name: mahsabi_pro
+name: AlmuhasibPro
 description: AlmuhasibPro - تطبيق محاسبي وإدارة مبيعات ومخزون وصيانة متكامل.
 publish_to: 'none'
 version: 1.0.0+2
@@ -35,4 +35,13 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
-  
+  assets:
+    - assets/fonts/Cairo-Regular.ttf
+    - assets/fonts/Cairo-Bold.ttf
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+          

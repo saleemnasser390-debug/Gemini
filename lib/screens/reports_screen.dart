@@ -1824,11 +1824,7 @@ class _CashboxReportPageState extends State<_CashboxReportPage> {
                 Expanded(child: Text('العملية', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                 Expanded(child: Text('البيان', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                 Expanded(child: Text('المبلغ', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                Expanded(child: Text('الرصيد
-بعد العملية', textAlign: TextAlign.end, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-              ],
-            ),
-          ),
+                Expanded(child: Text('الرصيد بعد العملية', textAlign: TextAlign.end, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())

@@ -11,7 +11,7 @@ class AppTheme {
         useMaterial3: true,
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bgDark,
-        fontFamily: 'Arial',
+        fontFamily: 'Cairo',
         colorScheme: const ColorScheme.dark(
           primary: accentBlue,
           secondary: accentLight,

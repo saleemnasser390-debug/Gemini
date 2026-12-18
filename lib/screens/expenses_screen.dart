@@ -13,12 +13,26 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   final _title = TextEditingController();
   final _amount = TextEditingController();
 
+  @override
+  void dispose() {
+    _title.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
   Future<void> _save() async {
+    final title = _title.text.trim();
     final amt = double.tryParse(_amount.text) ?? 0;
-    if (_title.text.trim().isEmpty || amt <= 0) return;
+
+    if (title.isEmpty || amt <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء إدخال البيان ومبلغ صحيح أكبر من الصفر')),
+      );
+      return;
+    }
 
     await LocalDB.addExpense({
-      'title': _title.text.trim(),
+      'title': title,
       'amount': amt,
     });
     _title.clear();
@@ -36,9 +50,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          TextField(controller: _title, style: const TextStyle(color: Colors.black87), decoration: const InputDecoration(hintText: 'البيان (مثال: فاتورة كهرباء)')),
+          TextField(
+            controller: _title,
+            style: const TextStyle(color: Colors.black87),
+            decoration: const InputDecoration(hintText: 'البيان (مثال: فاتورة كهرباء)'),
+          ),
           const SizedBox(height: 10),
-          TextField(controller: _amount, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.black87), decoration: const InputDecoration(hintText: 'المبلغ بالريال اليمني')),
+          TextField(
+            controller: _amount,
+            keyboardType: TextInputType.number,
+            style: const TextStyle(color: Colors.black87),
+            decoration: const InputDecoration(hintText: 'المبلغ بالريال اليمني'),
+          ),
           const SizedBox(height: 16),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.accentBlue),

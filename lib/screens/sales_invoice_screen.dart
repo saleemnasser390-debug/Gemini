@@ -11,8 +11,8 @@ class SalesInvoiceScreen extends StatefulWidget {
 
 class _SalesInvoiceScreenState extends State<SalesInvoiceScreen> {
   final List<Map<String, dynamic>> _invoiceItems = [];
-List<Map<String, dynamic>> _availableProducts = [];
-List<Map<String, dynamic>> _customers = [];
+  List<Map<String, dynamic>> _availableProducts = [];
+  List<Map<String, dynamic>> _customers = [];
   String? _selectedCustomerId;
   String _selectedCustomerName = 'عميل نقدي';
   String _invoiceNumber = '10000';
@@ -23,6 +23,12 @@ List<Map<String, dynamic>> _customers = [];
   void initState() {
     super.initState();
     _loadInitialData();
+  }
+
+  @override
+  void dispose() {
+    _discountCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadInitialData() async {
@@ -56,6 +62,7 @@ List<Map<String, dynamic>> _customers = [];
   void _addProductToInvoice(Map<String, dynamic> product) {
     final name = product['name'].toString();
     final price = ((product['price'] ?? 0) as num).toDouble();
+    final buyPrice = ((product['buyPrice'] ?? 0) as num).toDouble();
     final idx = _invoiceItems.indexWhere((e) => e['name'] == name);
     setState(() {
       if (idx >= 0) {
@@ -64,6 +71,7 @@ List<Map<String, dynamic>> _customers = [];
         _invoiceItems.add({
           'name': name,
           'price': price,
+          'buyPrice': buyPrice,
           'qty': 1.0,
         });
       }
@@ -118,13 +126,70 @@ List<Map<String, dynamic>> _customers = [];
     }
 
     final total = _finalTotal;
-    final paid = quickSale ? total : total;
+    double paid = total;
+
+    if (!quickSale) {
+      final paidCtrl = TextEditingController(text: total.toStringAsFixed(0));
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppTheme.cardDark,
+          title: const Text('إتمام عملية البيع'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('العميل: $_selectedCustomerName'),
+              Text('الإجمالي المستحق: ${total.toStringAsFixed(0)} ر.ي'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: paidCtrl,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: Colors.black87),
+                decoration: const InputDecoration(
+                  hintText: 'المبلغ المدفوع',
+                  contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                ),
+              ),
+              if (_selectedCustomerId == null)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'ملاحظة: العميل النقدي يجب أن يدفع المبلغ كاملاً.',
+                    style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('تأكيد وحفظ', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+      paid = (double.tryParse(paidCtrl.text) ?? 0).clamp(0, total);
+      paidCtrl.dispose();
+
+      if (confirmed != true) return;
+      if (_selectedCustomerId == null && paid < total) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('اختر عميلاً محدداً لتسجيل مبلغ آجل')),
+        );
+        return;
+      }
+    }
+
     final remaining = (total - paid).clamp(0, double.infinity);
 
     await LocalDB.addSale({
       'customerId': _selectedCustomerId ?? '',
       'customerName': _selectedCustomerName,
-     'items': List<Map<String, dynamic>>.from(_invoiceItems),
+      'items': List<Map<String, dynamic>>.from(_invoiceItems),
       'subtotal': _subTotal,
       'discount': _discountValue,
       'total': total,
@@ -139,7 +204,9 @@ List<Map<String, dynamic>> _customers = [];
         content: Text(
           quickSale
               ? 'تم حفظ الفاتورة (بيع سريع) وتحديث المخزن والصندوق'
-              : 'تم إتمام عملية البيع وحفظ الفاتورة بنجاح',
+              : remaining > 0
+                  ? 'تم الحفظ. المتبقي الآجل على $_selectedCustomerName: ${remaining.toStringAsFixed(0)} ر.ي'
+                  : 'تم إتمام عملية البيع وحفظ الفاتورة بنجاح',
         ),
       ),
     );
@@ -172,13 +239,13 @@ List<Map<String, dynamic>> _customers = [];
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String?>(
-                    value: _selectedCustomerId,
+                    initialValue: _selectedCustomerId,
                     dropdownColor: AppTheme.cardDark,
                     decoration: const InputDecoration(
                       hintText: 'اختر العميل',
                       contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     ),
-                    style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                     items: [
                       const DropdownMenuItem<String?>(
                         value: null,
@@ -221,7 +288,7 @@ List<Map<String, dynamic>> _customers = [];
             ),
           ),
           Container(
-            color: AppTheme.accentBlue.withOpacity(0.35),
+            color: AppTheme.accentBlue.withValues(alpha: 0.35),
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
             child: const Row(
               children: [

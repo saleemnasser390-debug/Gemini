@@ -1815,7 +1815,7 @@ class _CashboxReportPageState extends State<_CashboxReportPage> {
           ),
           _SearchBox(controller: _searchCtrl, hint: 'البحث بواسطة البيان', onChanged: (_) => setState(() {})),
           _PeriodFilterBar(selected: _period, onSelect: (p) => setState(() => _period = p), onPickCustom: _pickCustom),
-          Container(
+                    Container(
             color: AppTheme.accentBlue,
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             child: const Row(
@@ -1825,6 +1825,9 @@ class _CashboxReportPageState extends State<_CashboxReportPage> {
                 Expanded(child: Text('البيان', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                 Expanded(child: Text('المبلغ', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                 Expanded(child: Text('الرصيد بعد العملية', textAlign: TextAlign.end, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+              ], // <-- هذا كان ناقص: يقفل children: [
+            ), // <-- هذا كان ناقص: يقفل Row(
+          ), // <-- هذا كان ناقص: يقفل Container(
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
